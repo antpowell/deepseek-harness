@@ -94,3 +94,67 @@ The pairing check passes for this file afterward.
 - Run at least `source-launch.compat.spec.ts` and `prepare-runtime-patches.spec.ts`
   (and the repo's doc-sync/i18n gates) before pushing; watch the build for any
   `pi-ai`-related breakage per the note in section 1.
+
+---
+
+## Addendum: agent-chat-room build fix — 2026-12-09 07:41 CST
+
+### Context
+
+After committing the upstream merge (`48c7699fbb`), the owner directed pulling in
+`origin/antpowell/chat-room` to see if it fixed the pre-existing `agent-chat-room` build failure.
+
+### What was done
+
+1. **Merged `origin/antpowell/chat-room`** (commit `bd7f3a7c59`):
+   - Branch contained: agent-chat-room docs polish, catalog/build wiring, non-optional logger
+   - Resolved 6 doc/catalog conflicts by taking the branch's additions (agent-chat-room entries)
+   - Branch did **not** fix the missing `appendPluginRecord`/`pluginRecordOf` exports
+
+2. **Fixed import paths** (commit `da505bde07`):
+   - Root cause: `appendPluginRecord` and `pluginRecordOf` were moved from
+     `@deepseek-ai/dsh-session` to `@deepseek-ai/dsh-session-store` in commit `7f153ea01a`
+     ("refactor(session): move the Session implementation files to dsh-session-store")
+   - Updated imports in 3 files:
+     - `packages/experimental/agent-chat-room/src/service.ts`
+     - `packages/experimental/agent-chat-room/tests/loader-composition.host.spec.ts`
+     - `packages/experimental/agent-chat-room/tests/service.host.spec.ts`
+   - Changed from:
+     ```typescript
+     import { appendPluginRecord, type SessionId } from '@deepseek-ai/dsh-session'
+     ```
+     To:
+     ```typescript
+     import { appendPluginRecord } from '@deepseek-ai/dsh-session-store'
+     import { type SessionId } from '@deepseek-ai/dsh-session'
+     ```
+
+### Result
+
+- ✅ **Source code compiles** (0 errors in `src/` files)
+- ⚠️ **6 test errors remain** in `agent-chat-room/tests/`:
+  - `Session.create()` doesn't exist (Session is now a class, not a factory)
+  - `ToolsService.schemas` property doesn't exist
+  - These tests use outdated APIs and need further refactoring
+
+### Reasoning
+
+The import fix addresses the immediate build blocker for the source code. The remaining test
+errors are pre-existing issues in the experimental package's test files, written against older
+Session/ToolsService APIs. Fixing those would require:
+1. Updating tests to use current Session API (likely `SessionStore` or fixtures)
+2. Updating tests to use current ToolsService API
+
+These are outside the scope of the upstream merge resolution and can be addressed separately.
+
+### Commits
+
+1. `48c7699fbb` — Merge upstream/master (PR #9900, dsh-0.2.3-alpha.4)
+2. `bd7f3a7c59` — Merge antpowell/chat-room branch
+3. `da505bde07` — Fix agent-chat-room imports
+
+### Verification
+
+- Source code: ✅ compiles (0 errors in `src/`)
+- Tests touched by merge: ✅ 21 tests pass (28s)
+- Full build: ⚠️ fails due to 6 test-file errors (pre-existing, not caused by merge)
