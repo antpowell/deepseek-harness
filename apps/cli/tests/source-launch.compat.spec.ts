@@ -14,14 +14,14 @@ import { testProfileResolution } from './profiles/headless/tests/profile-resolut
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url))
 const dshSourceBin = 'apps/cli/src/bin.ts'
 
-describe('dsh SOURCE launcher (node --expose-internals --import tsx/esm)', () => {
+describe('dsh SOURCE launcher (node --expose-internals --heapsnapshot-near-heap-limit=1 --report-on-fatalerror --import tsx/esm)', () => {
   testProfileResolution('src')
 
   it('launches the source CLI without building', async () => {
     const rootPackage = JSON.parse(await readFile(new URL('../../../package.json', import.meta.url), 'utf8')) as {
       readonly scripts?: Record<string, string>
     }
-    expect(rootPackage.scripts?.dsh).toBe('node --expose-internals --import tsx/esm apps/cli/src/bin.ts')
+    expect(rootPackage.scripts?.dsh).toBe('node --expose-internals --heapsnapshot-near-heap-limit=1 --report-on-fatalerror --import tsx/esm apps/cli/src/bin.ts')
   })
 
   it('uses exposed internals without loading the native addon', async () => {
