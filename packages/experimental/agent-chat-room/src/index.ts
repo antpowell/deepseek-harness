@@ -15,6 +15,7 @@ import { installOrchestratorPrompt } from './prompt.ts'
 import { registerChatRoomTools } from './tool.ts'
 import './types.ts'
 
+/** Plugin configuration resolved from the profile's `agent-chat-room` config row. */
 export interface Config {
   /** Maximum members allowed in a single chat room. */
   maxMembers: number
@@ -31,7 +32,7 @@ export const Config: z<Config> = z.object({
 })
 
 export function apply(ctx: Context, config: Config): void {
-  ctx.logger?.info(`[agent-chat-room] host apply from ${import.meta.url} config=${JSON.stringify(config)}`)
+  ctx.logger.info(`[agent-chat-room] host apply from ${import.meta.url} config=${JSON.stringify(config)}`)
   const service = new AgentChatRoomService(
     ctx,
     ctx.subagents,
@@ -56,7 +57,7 @@ export function apply(ctx: Context, config: Config): void {
     } catch {
       hostManifest = undefined
     }
-    ctx.logger?.info(
+    ctx.logger.info(
       `[agent-chat-room] mounted; remote manifest registered=${hostManifest !== undefined}`,
     )
     return () => {
@@ -81,7 +82,7 @@ export function apply(ctx: Context, config: Config): void {
     // defer the broadcast to the next macrotask after publishing completes.
     setImmediate(() => {
       service.broadcastOrchestratorMessage(roomId, text).catch((error: unknown) => {
-        ctx.logger?.warn(`Failed to broadcast orchestrator message: ${stringifyError(error)}`)
+        ctx.logger.warn(`Failed to broadcast orchestrator message: ${stringifyError(error)}`)
       })
     })
   }, { global: true })

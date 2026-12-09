@@ -13,7 +13,7 @@
   zh: 3155ae3c884fab68
 /deepseek-ai-dsh-agent-chat-room/table-of-contents:
   en: cbfb676bb9a7a2de
-  zh: 412ef7126a80dcf7
+  zh: a43b87aa5ba4a6fd
 /deepseek-ai-dsh-agent-chat-room/use-this-package:
   en: bbff250eba0f1b89
   zh: 0a618f05cc88ee2b
@@ -25,16 +25,16 @@
   zh: 8d2e3b8703bc67d2
 /deepseek-ai-dsh-agent-chat-room/use-this-package/tools:
   en: e3f2b76d940db5c5
-  zh: a01c058c06bc0d00
+  zh: cab2cd0faf7a2ee6
 /deepseek-ai-dsh-agent-chat-room/understand-the-implementation:
   en: ee4615a04fa6503d
   zh: ee2c5fb2204a43cf
 /deepseek-ai-dsh-agent-chat-room/understand-the-implementation/source-map:
-  en: 78f20a761498a48c
-  zh: 5c7c3c3014bd9f48
+  en: 1653ccb4e6e0c304
+  zh: 1f7dcdbc2f382ddf
 /deepseek-ai-dsh-agent-chat-room/understand-the-implementation/design-notes:
   en: a750ef6041851c7b
-  zh: a09dcebadcf57410
+  zh: 42d23f340bc3c8c7
 /deepseek-ai-dsh-agent-chat-room/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
@@ -42,14 +42,17 @@
   en: c044acddf1fcba81
   zh: 099dfae0c82b5a6f
 /deepseek-ai-dsh-agent-chat-room/model-experience/chat-room-tools-and-system-prompt/what-the-model-sees:
-  en: d2da13efab86dc5d
-  zh: cae1901dc5299820
+  en: b4798f51c04de40f
+  zh: a1a0983e61724a64
+/deepseek-ai-dsh-agent-chat-room/model-experience/chat-room-tools-and-system-prompt/what-the-model-sees/member-room-rules:
+  en: 92ae63d6e028ad6f
+  zh: 9ce1dee8c95c2618
 /deepseek-ai-dsh-agent-chat-room/model-experience/chat-room-tools-and-system-prompt/token-effect:
   en: 0b25889d5014ebfd
   zh: 907600af27e4aeea
 /deepseek-ai-dsh-agent-chat-room/model-experience/chat-room-tools-and-system-prompt/kv-cache-effect:
   en: 6b759cfe9ae69f9d
-  zh: 026b3cbe03177aad
+  zh: a2169aff96962641
 /deepseek-ai-dsh-agent-chat-room/known-limitations-and-deferred-work:
   en: 7a76b2436bd684fc
   zh: 14c5aa34166f8935

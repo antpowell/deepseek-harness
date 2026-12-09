@@ -96,7 +96,7 @@ describe('AgentChatRoomService', () => {
     f.service.closeRoom(orchestrator.id)
     expect(await next(stream)).toEqual({ room: null })
     expect(f.service.listRooms()).toEqual([])
-    expect(() => f.service.joinRoom(orchestrator.id, member, 'late')).toThrow('does not exist')
+    expect(() => { f.service.joinRoom(orchestrator.id, member, 'late') }).toThrow('does not exist')
 
     controller.abort()
     expect((await stream.next()).done).toBe(true)
@@ -162,7 +162,7 @@ describe('AgentChatRoomService', () => {
     f.service.joinRoom(orchestrator.id, first, '')
     f.service.joinRoom(orchestrator.id, second, 'Second')
     expect(f.service.getRoom(orchestrator.id)?.members.get(first.id)?.name).toBe('agent-first')
-    expect(() => f.service.joinRoom(orchestrator.id, third, 'Third')).toThrow('full (max 3)')
+    expect(() => { f.service.joinRoom(orchestrator.id, third, 'Third') }).toThrow('full (max 3)')
 
     f.sendMessage.mockRejectedValueOnce(new Error('offline inbox'))
     const warn = vi.spyOn(f.ctx.logger, 'warn').mockImplementation(() => {})

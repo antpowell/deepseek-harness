@@ -70,7 +70,7 @@ The user simply types in the orchestrator chat. Those user messages are detected
 | [`src/prompt.ts`](src/prompt.ts) | Orchestrator system prompt section |
 | [`src/types.ts`](src/types.ts) | Shared types and session event declaration |
 | [`src/client/index.ts`](src/client/index.ts) | Browser plugin entry and conversation node registration |
-| [`src/client/ChatRoomMessage.tsx`](src/client/ChatRoomMessage.tsx) | Chat bubble renderer |
+| [`src/client/ChatRoomPanel.tsx`](src/client/ChatRoomPanel.tsx) | Chat view panel and message rendering |
 
 ### Design notes
 
@@ -85,13 +85,13 @@ The user simply types in the orchestrator chat. Those user messages are detected
 
 #### What the model sees
 
-Agents in a room see the `agent_chat_post`, `agent_chat_join`, `agent_chat_create`, and `agent_chat_close` tools when appropriate, plus an agent-scoped system prompt section:
+Agents in a room see the `agent_chat_post`, `agent_chat_join`, `agent_chat_create`, and `agent_chat_close` tools when appropriate, plus an agent-scoped system prompt section. The orchestrator agent instead sees a global system prompt section explaining that it may create rooms and that user messages are automatically broadcast.
+
+##### Member room rules
 
 ```markdown
 You are a member of an agent chat room. The user is the Head Orchestrator and their instructions take precedence over any peer discussion. Use the `agent_chat_post` tool to send messages to the room. Listen to other agents, coordinate to solve the problem, and do not communicate with peers outside this chat room.
 ```
-
-The orchestrator agent sees a global system prompt section explaining that it may create rooms and that user messages are automatically broadcast.
 
 #### Token effect
 

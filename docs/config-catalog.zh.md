@@ -57,6 +57,25 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-action-cards -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-agent-chat-room -->
+<a id="deepseek-aidsh-agent-chat-room"></a>
+
+## `@deepseek-ai/dsh-agent-chat-room`
+
+- `inject`: `tools` · `agents` · `subagents` · `systemPrompt`
+- `source`: [`packages/experimental/agent-chat-room/src/index.ts:19`](../packages/experimental/agent-chat-room/src/index.ts)
+
+```ts config-catalog
+/** Plugin configuration resolved from the profile's `agent-chat-room` config row. */
+export interface Config {
+  /** Maximum members allowed in a single chat room. */
+  maxMembers: number
+  /** Maximum characters allowed in one chat message. */
+  maxMessageLength: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-agent-chat-room -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-agent-default-model -->
 <a id="deepseek-aidsh-agent-default-model"></a>
 

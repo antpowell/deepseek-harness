@@ -83,7 +83,7 @@ describe('closeWorkspaceDevServers', () => {
     const closed = closeWorkspaceDevServers('win32')
     expect(closed.map(row => row.pid)).toEqual([500])
     const calls = spawnSyncMock.mock.calls
-    expect(calls.map(call => call[0])).toEqual(['powershell', 'taskkill'])
+    expect(calls.map((call: unknown[]) => call[0])).toEqual(['powershell', 'taskkill'])
     expect(calls[1]?.[1]).toEqual(['/PID', '500', '/T', '/F'])
   })
 
