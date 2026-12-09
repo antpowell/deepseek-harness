@@ -17,6 +17,7 @@ import type {
   ChatRoom, ChatRoomFrame, ChatRoomMessage, ChatRoomSnapshot, MemberRole, RoomMember,
 } from './types.ts'
 
+/** Resolved constructor configuration for {@link AgentChatRoomService}. */
 export interface AgentChatRoomConfig {
   /** Maximum members per room. */
   maxMembers: number
@@ -29,6 +30,11 @@ interface RoomWatcher {
   readonly followers: Set<() => void>
 }
 
+/**
+ * Chat room registry and Host Remote. One service holds every active room;
+ * rooms are keyed by the orchestrator session id and live only in memory,
+ * with messages persisted on the orchestrator session log as plugin records.
+ */
 export class AgentChatRoomService extends TypertRemoteService {
   private readonly subagents: SubagentRuntime
   private readonly config: AgentChatRoomConfig
@@ -39,7 +45,7 @@ export class AgentChatRoomService extends TypertRemoteService {
     super(ctx, 'agentChatRooms', { namespace: 'agentChatRoom' })
     this.subagents = subagents
     this.config = config
-    ctx.logger?.info(
+    ctx.logger.info(
       `[agent-chat-room] service constructed maxMembers=${config.maxMembers} maxMessageLength=${config.maxMessageLength}`,
     )
   }
@@ -89,7 +95,7 @@ export class AgentChatRoomService extends TypertRemoteService {
     const notify = (): void => { wake?.() }
     watcher.followers.add(notify)
     signal.addEventListener('abort', notify)
-    this.ctx.logger?.info(`[agent-chat-room] follow opened session=${agent.id} followers=${watcher.followers.size}`)
+    this.ctx.logger.info(`[agent-chat-room] follow opened session=${agent.id} followers=${watcher.followers.size}`)
     let frames = 0
     try {
       let delivered = -1
@@ -99,7 +105,7 @@ export class AgentChatRoomService extends TypertRemoteService {
           const frame = this.frameOf(agent.id)
           frames += 1
           if (frames === 1) {
-            this.ctx.logger?.info(
+            this.ctx.logger.info(
               `[agent-chat-room] follow first frame session=${agent.id}`
               + ` room=${String(frame.room !== null)} members=${frame.room?.members.length ?? 0}`
               + ` messages=${frame.room?.messages.length ?? 0}`,
@@ -112,12 +118,12 @@ export class AgentChatRoomService extends TypertRemoteService {
         wake = undefined
       }
     } catch (error) {
-      this.ctx.logger?.warn(`[agent-chat-room] follow failed session=${agent.id}: ${stringifyError(error)}`)
+      this.ctx.logger.warn(`[agent-chat-room] follow failed session=${agent.id}: ${stringifyError(error)}`)
       throw error
     } finally {
       watcher.followers.delete(notify)
       signal.removeEventListener('abort', notify)
-      this.ctx.logger?.info(
+      this.ctx.logger.info(
         `[agent-chat-room] follow closed session=${agent.id} frames=${frames} followers=${watcher.followers.size}`,
       )
     }
@@ -150,7 +156,7 @@ export class AgentChatRoomService extends TypertRemoteService {
     })
     this.rooms.set(orchestrator.id, room)
     this.emit(orchestrator.id)
-    this.ctx.logger?.info(`[agent-chat-room] room created room=${room.roomId} label="${room.label}" members=${room.members.size}`)
+    this.ctx.logger.info(`[agent-chat-room] room created room=${room.roomId} label="${room.label}" members=${room.members.size}`)
     return room
   }
 
@@ -164,7 +170,7 @@ export class AgentChatRoomService extends TypertRemoteService {
     room.closed = true
     this.rooms.delete(roomId)
     this.emit(roomId)
-    this.ctx.logger?.info(`[agent-chat-room] room closed room=${roomId}`)
+    this.ctx.logger.info(`[agent-chat-room] room closed room=${roomId}`)
   }
 
   /**
@@ -192,7 +198,7 @@ export class AgentChatRoomService extends TypertRemoteService {
       joinedAt: Date.now(),
     })
     this.emit(roomId)
-    this.ctx.logger?.info(`[agent-chat-room] member joined room=${roomId} session=${agent.id} name="${trimmed}" role=${role} members=${room.members.size}`)
+    this.ctx.logger.info(`[agent-chat-room] member joined room=${roomId} session=${agent.id} name="${trimmed}" role=${role} members=${room.members.size}`)
   }
 
   /**
@@ -247,7 +253,7 @@ export class AgentChatRoomService extends TypertRemoteService {
     }
     room.messages.push(message)
     this.emit(roomId)
-    this.ctx.logger?.info(`[agent-chat-room] message accepted room=${roomId} sender=${sender.name} id=${message.id} length=${trimmed.length}`)
+    this.ctx.logger.info(`[agent-chat-room] message accepted room=${roomId} sender=${sender.name} id=${message.id} length=${trimmed.length}`)
 
     // Forward the message to every other live member via the subagent runtime.
     const forwardContent = `[${room.label}] ${sender.name}: ${trimmed}`
@@ -257,7 +263,7 @@ export class AgentChatRoomService extends TypertRemoteService {
       if (member.sessionId === senderId) continue
       const target = this.ctx.agents.get(member.sessionId)
       if (target === undefined) {
-        this.ctx.logger?.warn(`[agent-chat-room] forward skipped room=${roomId} member="${member.name}" session=${member.sessionId}: agent not live`)
+        this.ctx.logger.warn(`[agent-chat-room] forward skipped room=${roomId} member="${member.name}" session=${member.sessionId}: agent not live`)
         continue
       }
       forwarding.push(
@@ -267,12 +273,12 @@ export class AgentChatRoomService extends TypertRemoteService {
           [textBlock],
           { signal: new AbortController().signal },
         ).catch((error: unknown) => {
-          this.ctx.logger?.warn(`Failed to forward chat message to ${member.sessionId}: ${stringifyError(error)}`)
+          this.ctx.logger.warn(`Failed to forward chat message to ${member.sessionId}: ${stringifyError(error)}`)
         }),
       )
     }
     await Promise.allSettled(forwarding)
-    this.ctx.logger?.info(`[agent-chat-room] message forwarded room=${roomId} id=${message.id} targets=${forwarding.length}`)
+    this.ctx.logger.info(`[agent-chat-room] message forwarded room=${roomId} id=${message.id} targets=${forwarding.length}`)
 
     return message
   }
@@ -282,6 +288,7 @@ export class AgentChatRoomService extends TypertRemoteService {
    * This is called when the user types in the orchestrator chat.
    * @param roomId - room id.
    * @param content - user message text.
+   * @returns the committed message, or undefined when the room does not exist.
    */
   async broadcastOrchestratorMessage(roomId: SessionId, content: string): Promise<ChatRoomMessage | undefined> {
     const room = this.rooms.get(roomId)
@@ -289,17 +296,28 @@ export class AgentChatRoomService extends TypertRemoteService {
     return this.postMessage(roomId, roomId, content)
   }
 
-  /** Look up a room by id. */
+  /**
+   * Look up a room by id.
+   * @param roomId - orchestrator session id of the room.
+   * @returns the room, or undefined when no room has this id.
+   */
   getRoom(roomId: SessionId): ChatRoom | undefined {
     return this.rooms.get(roomId)
   }
 
-  /** List active rooms. */
+  /**
+   * List active rooms.
+   * @returns every room that has not been closed.
+   */
   listRooms(): readonly ChatRoom[] {
     return [...this.rooms.values()]
   }
 
-  /** Whether the session is a known member of any active room. */
+  /**
+   * Whether the session is a known member of any active room.
+   * @param sessionId - session id to look up.
+   * @returns the room the session belongs to, or undefined.
+   */
   roomOf(sessionId: SessionId): ChatRoom | undefined {
     for (const room of this.rooms.values()) {
       if (room.members.has(sessionId)) return room

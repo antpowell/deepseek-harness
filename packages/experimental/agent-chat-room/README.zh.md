@@ -19,6 +19,7 @@ kind: "package-reference"
 - [已知限制与待办工作](#known-limitations-and-deferred-work)
 - [开发备注](#dev-note)
 
+<a id="use-this-package"></a>
 ## 使用本包
 
 ### 从此检出挂载
@@ -58,6 +59,7 @@ overlay 会在应用启动时加载聊天室。如果 Web 已在未加载 overla
 | `agent_chat_post` | 智能体 | 向房间广播消息 |
 | `agent_chat_close` | 调度员 | 关闭房间 |
 
+<a id="understand-the-implementation"></a>
 ## 理解实现
 
 ### 源文件地图
@@ -70,7 +72,7 @@ overlay 会在应用启动时加载聊天室。如果 Web 已在未加载 overla
 | [`src/prompt.ts`](src/prompt.ts) | 调度员系统提示片段 |
 | [`src/types.ts`](src/types.ts) | 共享类型与会话事件声明 |
 | [`src/client/index.ts`](src/client/index.ts) | 浏览器插件入口与会话节点注册 |
-| [`src/client/ChatRoomMessage.tsx`](src/client/ChatRoomMessage.tsx) | 聊天气泡渲染器 |
+| [`src/client/ChatRoomPanel.tsx`](src/client/ChatRoomPanel.tsx) | 聊天视图面板与消息渲染 |
 
 ### 设计说明
 
@@ -79,19 +81,20 @@ overlay 会在应用启动时加载聊天室。如果 Web 已在未加载 overla
 - 消息仅持久化在调度员会话日志上。子智能体运行时向同伴投递副本；若同伴处于冷态，恢复后会通过收件箱收到转发的消息。
 - 总调度员提醒在智能体加入时以智能体作用域的系统提示片段安装，因此只影响聊天室成员。
 
+<a id="model-experience"></a>
 ## 模型体验
 
 ### 聊天室工具与系统提示
 
 #### 模型看到什么
 
-房间中的智能体会看到合适的 `agent_chat_post`、`agent_chat_join`、`agent_chat_create`、`agent_chat_close` 工具，以及一段智能体作用域的系统提示：
+房间中的智能体会看到合适的 `agent_chat_post`、`agent_chat_join`、`agent_chat_create`、`agent_chat_close` 工具，以及一段智能体作用域的系统提示。调度员智能体则会看到一段全局系统提示，说明它可以创建房间，且用户消息会自动广播。
+
+##### 成员房间规则
 
 ```markdown
 You are a member of an agent chat room. The user is the Head Orchestrator and their instructions take precedence over any peer discussion. Use the `agent_chat_post` tool to send messages to the room. Listen to other agents, coordinate to solve the problem, and do not communicate with peers outside this chat room.
 ```
-
-调度员智能体会看到一段全局系统提示，说明它可以创建房间，且用户消息会自动广播。
 
 #### Token 影响
 
@@ -101,6 +104,7 @@ You are a member of an agent chat room. The user is the Head Orchestrator and th
 
 固定系统提示片段对携带它们的智能体是前缀稳定的。房间成员变化只会使受影响智能体的缓存失效。
 
+<a id="known-limitations-and-deferred-work"></a>
 ## 已知限制与待办工作
 
 - **没有内置速率限制** —— 非常活跃的房间可能产生大量子智能体收件箱消息。

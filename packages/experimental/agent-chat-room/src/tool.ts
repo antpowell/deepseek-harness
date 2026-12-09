@@ -9,6 +9,11 @@ import type { Agent } from '@deepseek-ai/dsh-agent'
 import type { AgentChatRoomService } from './service.ts'
 import type { MemberRole } from './types.ts'
 
+/**
+ * Register the four model-facing chat room tools on the context.
+ * @param ctx - plugin context whose `tools` service receives the registrations.
+ * @param service - chat room service the tools operate on.
+ */
 export function registerChatRoomTools(ctx: Context, service: AgentChatRoomService): void {
   ctx.tools.register(defineTool({
     name: 'agent_chat_create',

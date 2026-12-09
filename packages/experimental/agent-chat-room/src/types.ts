@@ -85,7 +85,7 @@ export interface AgentChatRoomMessageRecord {
   }
 }
 
-declare module '@deepseek-ai/dsh-session' {
+declare module '@deepseek-ai/dsh-session/types' {
   interface PluginRecordMap {
     /** A member posted a message to an agent chat room. */
     'plugin:agent-chat-room/message': AgentChatRoomMessageRecord

@@ -4,6 +4,10 @@
 
 import type { Context } from '@deepseek-ai/cordis'
 
+/**
+ * Register the orchestrator-facing system prompt section for the chat room.
+ * @param ctx - plugin context whose `systemPrompt` service receives the section.
+ */
 export function installOrchestratorPrompt(ctx: Context): void {
   ctx.systemPrompt.section({
     name: 'agent-chat-room-orchestrator',
