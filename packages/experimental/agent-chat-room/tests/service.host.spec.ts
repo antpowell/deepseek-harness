@@ -13,11 +13,11 @@ import type { AgentChatRoomMessageRecord, ChatRoomFrame } from '../src/types.ts'
 // The durable write goes through appendPluginRecord -> Session#appendRecord, a
 // private seam no instance spy can reach; intercept the module export instead.
 const durable = vi.hoisted(() => ({ spy: undefined as unknown as ReturnType<typeof vi.fn>, fail: false }))
-vi.mock('@deepseek-ai/dsh-session', async () => {
-  const actual = await vi.importActual<typeof import('@deepseek-ai/dsh-session')>('@deepseek-ai/dsh-session')
+vi.mock('@deepseek-ai/dsh-session-store', async () => {
+  const actual = await vi.importActual<Record<string, unknown>>('@deepseek-ai/dsh-session-store')
   durable.spy = vi.fn((session: unknown, type: string, data: unknown) => {
     if (durable.fail) throw new Error('storage full')
-    return actual.appendPluginRecord(session as never, type as never, data as never)
+    return (actual.appendPluginRecord as Function)(session, type, data)
   })
   return { ...actual, appendPluginRecord: durable.spy }
 })
@@ -32,11 +32,20 @@ afterEach(async () => {
   if (durable.spy !== undefined) durable.spy.mockClear()
 })
 
-function fixture() {
+async function fixture() {
   const ctx = context = new Context()
+  
+  // Import testkit for creating proper Session instances
+  const { createUnpublishedSession } = await import('@deepseek-ai/dsh-agent-loop-testkit')
+  const { MemorySessionDataService } = await import('@deepseek-ai/dsh-agent-loop-testkit')
+  
+  // Mount the memory session data service
+  await ctx.plugin(MemorySessionDataService)
+  
   const live = new Map<SessionId, Agent>()
-  const agent = (id: string): Agent => {
-    const session = Session.create(SessionId(id))
+  const agent = async (id: string): Promise<Agent> => {
+    // Create a proper Session using the testkit fixture pattern
+    const session = await createUnpublishedSession(ctx, { id: SessionId(id) })
     const value = { id: session.id, session } as Agent
     live.set(value.id, value)
     return value
@@ -68,9 +77,9 @@ function records(agent: Agent): AgentChatRoomMessageRecord[] {
 
 describe('AgentChatRoomService', () => {
   it('streams the initial absence, creation, membership, closure, and abortion', async () => {
-    const f = fixture()
-    const orchestrator = f.agent('orchestrator')
-    const member = f.agent('member')
+    const f = await fixture()
+    const orchestrator = await f.agent('orchestrator')
+    const member = await f.agent('member')
     const controller = new AbortController()
     const stream = f.service.follow(orchestrator, controller.signal)[Symbol.asyncIterator]()
     expect(await next(stream)).toEqual({ room: null })
@@ -105,11 +114,11 @@ describe('AgentChatRoomService', () => {
   })
 
   it('commits every post before publishing it and forwards only to other live members', async () => {
-    const f = fixture()
-    const orchestrator = f.agent('orchestrator')
-    const researcher = f.agent('researcher')
-    const observer = f.agent('observer')
-    const offline = f.agent('offline')
+    const f = await fixture()
+    const orchestrator = await f.agent('orchestrator')
+    const researcher = await f.agent('researcher')
+    const observer = await f.agent('observer')
+    const offline = await f.agent('offline')
     f.service.createRoom(orchestrator, 'Release')
     f.service.joinRoom(orchestrator.id, researcher, 'Researcher')
     f.service.joinRoom(orchestrator.id, observer, 'Observer', 'observer')
@@ -137,9 +146,9 @@ describe('AgentChatRoomService', () => {
   })
 
   it('keeps failed durable appends and invalid posts out of the published room', async () => {
-    const f = fixture()
-    const orchestrator = f.agent('orchestrator')
-    const outsider = f.agent('outsider')
+    const f = await fixture()
+    const orchestrator = await f.agent('orchestrator')
+    const outsider = await f.agent('outsider')
     f.service.createRoom(orchestrator, 'Release')
     await expect(f.service.postMessage(orchestrator.id, outsider.id, 'not a member')).rejects.toThrow('not a member')
     await expect(f.service.postMessage(orchestrator.id, orchestrator.id, '  ')).rejects.toThrow('cannot be empty')
@@ -153,11 +162,11 @@ describe('AgentChatRoomService', () => {
   })
 
   it('enforces the configured member limit and contains peer-delivery failures', async () => {
-    const f = fixture()
-    const orchestrator = f.agent('orchestrator')
-    const first = f.agent('first')
-    const second = f.agent('second')
-    const third = f.agent('third')
+    const f = await fixture()
+    const orchestrator = await f.agent('orchestrator')
+    const first = await f.agent('first')
+    const second = await f.agent('second')
+    const third = await f.agent('third')
     f.service.createRoom(orchestrator, '')
     expect(f.service.getRoom(orchestrator.id)?.label).toBe('Agent Chat Room')
     f.service.joinRoom(orchestrator.id, first, '')

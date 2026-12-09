@@ -64,7 +64,7 @@ it('loads through cordis.yml, exposes tools and durable room output, and unregis
   for (const entry of ctx.loader.entries()) await entry.fiber?.await()
 
   expect('default' in ChatRoom).toBe(false)
-  expect(ctx.tools.schemas().map(tool => tool.name)).toEqual(expect.arrayContaining([
+  expect(ctx.tools.getAll().map(tool => tool.name)).toEqual(expect.arrayContaining([
     'agent_chat_create', 'agent_chat_join', 'agent_chat_post', 'agent_chat_close',
   ]))
   const agent = await ctx.agentLoop.create(SessionId('chat-room-loader'), { provider: 'fixture', model: 'fixture' }, { cwd: root })
@@ -105,6 +105,6 @@ it('loads through cordis.yml, exposes tools and durable room output, and unregis
     .find(candidate => candidate.options.name === 'cordis:@deepseek-ai/dsh-agent-chat-room')
   expect(entry?.fiber).toBeDefined()
   await entry!.fiber!.dispose()
-  expect(ctx.tools.schemas().some(tool => tool.name === 'agent_chat_create')).toBe(false)
+  expect(ctx.tools.getAll().some(tool => tool.name === 'agent_chat_create')).toBe(false)
   expect(ctx.get('agentChatRooms')).toBeUndefined()
 })
