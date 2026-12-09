@@ -3,7 +3,7 @@
 import { Context } from '@deepseek-ai/cordis'
 import type { Agent, AgentRegistry } from '@deepseek-ai/dsh-agent'
 import { MessageId } from '@deepseek-ai/dsh-llm'
-import { pluginRecordOf, Session } from '@deepseek-ai/dsh-session-store'
+import { pluginRecordOf } from '@deepseek-ai/dsh-session-store'
 import { SessionId } from '@deepseek-ai/dsh-session'
 import type { SubagentRuntime } from '@deepseek-ai/dsh-subagent'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -46,7 +46,7 @@ async function fixture() {
   const agent = async (id: string): Promise<Agent> => {
     // Create a proper Session using the testkit fixture pattern
     const session = await createUnpublishedSession(ctx, { id: SessionId(id) })
-    const value = { id: session.id, session } as Agent
+    const value = { id: session.id, session } as unknown as Agent
     live.set(value.id, value)
     return value
   }

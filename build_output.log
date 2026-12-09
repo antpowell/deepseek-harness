@@ -1,0 +1,80 @@
+[WARN] Unsupported engine: wanted: {"node":"^24.22.3 || >=26.13.1"} (current: {"node":"v24.20.0","pnpm":"11.28.5"})
+$ tsx scripts/build.ts --stage-dsh-docs
+build: TypeScript compiler typescript6 6.0.3
+run-gates: build running 10 gate(s) with 10 worker(s) from 12 local default worker(s) of 32 CPU(s).
+run-gates: start native addon
+run-gates: start Host Typert
+run-gates: PASS native addon (1.17s)
+run-gates: PASS Host Typert (17.56s)
+run-gates: start host compiler
+run-gates: PASS host compiler (1.16s)
+run-gates: start Host bundle
+run-gates: start host aggregate check
+run-gates: PASS Host bundle (19.94s)
+run-gates: start Desktop bundle
+run-gates: PASS Desktop bundle (3.16s)
+run-gates: start client compiler
+
+== FAILED client compiler (47.05s) ==
+command: tsc -b <tsconfig.client.json references>
+outcome: exit 2
+packages/experimental/agent-chat-room/src/client/ChatRoomButton.tsx(4,49): error TS7016: Could not find a declaration file for module '@deepseek-ai/dsh-client-ui-primitives'. 'C:/Engineering/LLM/projects/deepseek-harness/packages/client/ui-primitives/src/index.js' implicitly has an 'any' type.
+packages/experimental/agent-chat-room/src/client/ChatRoomButton.tsx(5,46): error TS7016: Could not find a declaration file for module '@deepseek-ai/dsh-client-ui-slots'. 'C:/Engineering/LLM/projects/deepseek-harness/packages/client/ui-slots/src/index.js' implicitly has an 'any' type.
+packages/experimental/agent-chat-room/src/client/ChatRoomPanel.tsx(4,66): error TS7016: Could not find a declaration file for module '@deepseek-ai/dsh-client-ui-primitives'. 'C:/Engineering/LLM/projects/deepseek-harness/packages/client/ui-primitives/src/index.js' implicitly has an 'any' type.
+packages/experimental/agent-chat-room/src/client/ChatRoomPanel.tsx(5,62): error TS7016: Could not find a declaration file for module '@deepseek-ai/dsh-client-ui-slots'. 'C:/Engineering/LLM/projects/deepseek-harness/packages/client/ui-slots/src/index.js' implicitly has an 'any' type.
+packages/experimental/agent-chat-room/src/client/ChatRoomPanel.tsx(41,28): error TS7006: Parameter 'current' implicitly has an 'any' type.
+packages/experimental/agent-chat-room/src/client/ChatRoomPanel.tsx(42,28): error TS7006: Parameter 'current' implicitly has an 'any' type.
+packages/experimental/agent-chat-room/src/client/ChatRoomPanel.tsx(117,26): error TS7006: Parameter 'event' implicitly has an 'any' type.
+packages/experimental/agent-chat-room/src/client/ChatRoomPanel.tsx(138,33): error TS7006: Parameter 'member' implicitly has an 'any' type.
+packages/experimental/agent-chat-room/src/client/ChatRoomPanel.tsx(141,49): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{ readonly orchestrator: "role.orchestrator"; readonly agent: "role.agent"; readonly observer: "role.observer"; }'.
+packages/experimental/agent-chat-room/src/client/ChatRoomPanel.tsx(152,38): error TS7006: Parameter 'message' implicitly has an 'any' type.
+packages/experimental/agent-chat-room/src/client/ChatRoomPanel.tsx(153,89): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{ readonly orchestrator: "role.orchestrator"; readonly agent: "role.agent"; readonly observer: "role.observer"; }'.
+packages/experimental/agent-chat-room/src/client/locales.ts(67,16): error TS2665: Invalid module name in augmentation. Module '@deepseek-ai/dsh-client-ui-slots' resolves to an untyped module at 'C:/Engineering/LLM/projects/deepseek-harness/packages/client/ui-slots/src/index.js', which cannot be augmented.
+packages/experimental/agent-chat-room/src/client/mount.ts(9,41): error TS7016: Could not find a declaration file for module '@deepseek-ai/dsh-client-ui-primitives'. 'C:/Engineering/LLM/projects/deepseek-harness/packages/client/ui-primitives/src/index.js' implicitly has an 'any' type.
+packages/experimental/agent-chat-room/src/client/mount.ts(11,37): error TS7016: Could not find a declaration file for module '@deepseek-ai/dsh-client-ui-slots'. 'C:/Engineering/LLM/projects/deepseek-harness/packages/client/ui-slots/src/index.js' implicitly has an 'any' type.
+packages/experimental/agent-chat-room/src/client/mount.ts(27,40): error TS2345: Argument of type '"agentChatRoom"' is not assignable to parameter of type 'keyof LocaleNamespaceMap'.
+packages/experimental/agent-chat-room/src/client/mount.ts(51,16): error TS7006: Parameter 'listener' implicitly has an 'any' type.
+packages/experimental/agent-chat-room/src/client/mount.ts(76,50): error TS2769: No overload matches this call.
+  Overload 2 of 2, '(options: { name: "sidebar.right.pane.tab"; children?: Record<never, never>; store?: undefined; locale?: "common" | "settings.locale" | "conversation" | "shortcuts.layout" | "sidebarRight" | "contextMenu" | undefined; registrant?: string; } & { ...; } & { ...; }, component: (({ useRoom, useLocale, reconnect, create, post, close, t }: any) => ReactNode) & SlotComponent<...>): () => void', gave the following error.
+    Type '"agentChatRoom"' is not assignable to type '"common" | "settings.locale" | "conversation" | "shortcuts.layout" | "sidebarRight" | "contextMenu" | undefined'.
+packages/experimental/agent-chat-room/src/client/mount.ts(82,5): error TS2769: No overload matches this call.
+  Overload 2 of 2, '(options: { name: "conversation.input.dock"; children?: Record<never, never>; store?: undefined; locale?: "common" | "settings.locale" | "conversation" | "shortcuts.layout" | "sidebarRight" | "contextMenu" | undefined; registrant?: string; } & { ...; } & { ...; }, component: (({ open, t }: any) => ReactNode) & SlotComponent<...>): () => void', gave the following error.
+    Type '"agentChatRoom"' is not assignable to type '"common" | "settings.locale" | "conversation" | "shortcuts.layout" | "sidebarRight" | "contextMenu" | undefined'.
+packages/experimental/agent-chat-room/src/client/source.ts(3,37): error TS7016: Could not find a declaration file for module '@deepseek-ai/dsh-client-ui-slots'. 'C:/Engineering/LLM/projects/deepseek-harness/packages/client/ui-slots/src/index.js' implicitly has an 'any' type.
+packages/experimental/agent-chat-room/src/client/source.ts(102,17): error TS7006: Parameter 'listener' implicitly has an 'any' type.
+
+== FAILED host aggregate check (132.77s) ==
+command: tsc -p tsconfig.host.json
+outcome: exit 2
+packages/experimental/agent-chat-room/tests/loader-composition.host.spec.ts(67,20): error TS2339: Property 'schemas' does not exist on type 'ToolsService'.
+packages/experimental/agent-chat-room/tests/loader-composition.host.spec.ts(67,34): error TS7006: Parameter 'tool' implicitly has an 'any' type.
+packages/experimental/agent-chat-room/tests/loader-composition.host.spec.ts(108,20): error TS2339: Property 'schemas' does not exist on type 'ToolsService'.
+packages/experimental/agent-chat-room/tests/loader-composition.host.spec.ts(108,35): error TS7006: Parameter 'tool' implicitly has an 'any' type.
+packages/experimental/agent-chat-room/tests/service.host.spec.ts(20,19): error TS2339: Property 'appendPluginRecord' does not exist on type 'typeof import("C:/Engineering/LLM/projects/deepseek-harness/packages/core/session/lib/types/index")'.
+packages/experimental/agent-chat-room/tests/service.host.spec.ts(39,29): error TS2339: Property 'create' does not exist on type 'typeof Session'.
+
+== SKIPPED Client bundle (0.00s) ==
+command: pnpm exec tsdown --config-loader native --env.DSH_BUILD_FACE client
+outcome: dependency failed or skipped: client-src
+
+== SKIPPED Web build (0.00s) ==
+command: pnpm run build:web
+outcome: dependency failed or skipped: client-bundle
+
+== SKIPPED client aggregate check (0.00s) ==
+command: tsc -p tsconfig.client.json
+outcome: dependency failed or skipped: client-src
+
+run-gates: 5 passed, 2 failed, 3 skipped in 151.51s.
+run-gates: unsuccessful gates:
+  - FAILED client compiler (47.05s, exit 2)
+    tsc -b <tsconfig.client.json references>
+  - SKIPPED Client bundle (0.00s, dependency failed or skipped: client-src)
+    pnpm exec tsdown --config-loader native --env.DSH_BUILD_FACE client
+  - SKIPPED Web build (0.00s, dependency failed or skipped: client-bundle)
+    pnpm run build:web
+  - FAILED host aggregate check (132.77s, exit 2)
+    tsc -p tsconfig.host.json
+  - SKIPPED client aggregate check (0.00s, dependency failed or skipped: client-src)
+    tsc -p tsconfig.client.json
+[ELIFECYCLE] Command failed with exit code 1.
