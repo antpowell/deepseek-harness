@@ -12,10 +12,7 @@ export const DESKTOP_RUNTIME_PATCHES: Readonly<Record<string, DesktopRuntimePatc
     scope: 'workspace-only',
     reason: 'Patched OAR adapters are embedded in the provider bundle.',
   },
-  // Merge note (2026-12-09): upstream's 1.8.0 wins here; the local branch had
-  // pinned 1.30 after a build break (merge a13cf2710c, "+ @earendil-works/pi-ai fix").
-  // Revisit that pin if the build breaks on pi-ai again.
-  '@earendil-works/pi-ai@1.8.0': {
+  '@earendil-works/pi-ai@1.10.0': {
     scope: 'shared',
     reason: 'Runtime providers need Gemini tool-call signatures replayed over Chat Completions.',
   },
@@ -51,6 +48,6 @@ export const DESKTOP_RUNTIME_PATCHES: Readonly<Record<string, DesktopRuntimePatc
 
 /** Reviewed Desktop dependency constraints, independent of patch selection. */
 export const DESKTOP_RUNTIME_DEPENDENCY_OVERRIDES: Readonly<Record<string, string>> = {
-  // The provider declares ^1.8.0; its patch is qualified against 1.8.0.
-  '@earendil-works/pi-ai@^1.8.0': '1.8.0',
+  // The provider declares ^1.10.0; its patch is qualified against 1.10.0.
+  '@earendil-works/pi-ai@^1.10.0': '1.10.0',
 }
