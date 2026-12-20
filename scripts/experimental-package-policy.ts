@@ -6,7 +6,6 @@
  * experimental name only through this map.
  */
 export const EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS: Readonly<Record<string, string>> = {
-  'packages/experimental/agent-chat-room': '@deepseek-ai/dsh-agent-chat-room',
   'packages/experimental/environment-local': '@deepseek-ai/dsh-environment-local',
   'packages/experimental/environment-ssh-config': '@deepseek-ai/dsh-environment-ssh-config',
   'packages/experimental/environment': '@deepseek-ai/dsh-environment',
